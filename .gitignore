@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Personal setup notes
+/R2-SETUP.md
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

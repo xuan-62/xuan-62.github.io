@@ -13,8 +13,10 @@ export type Artwork = {
   thumbnail?: string;
   title: string;
   alt: string;
+  concept?: string;
   year?: number;
   medium?: string;
+  workType?: string;
   terms?: { label: string; url: string };
 } & (
   | { category: Exclude<Category, "studies" | "fanart"> }
@@ -22,4 +24,14 @@ export type Artwork = {
   | { category: "fanart"; basedOn: string; credit: string }
 );
 
-export const artworks: Artwork[] = [];
+export const artworks: Artwork[] = [
+  {
+    category: "oil",
+    file: "test.png",
+    title: "Blank Canvas",
+    concept: "Everything starts from a blank canvas",
+    workType: "Gallery preview",
+    medium: "Digital image (PNG)",
+    alt: "A blank, off-white rectangle.",
+  },
+];

@@ -39,15 +39,14 @@ use `public/artwork/<category>/` and leave the image origin blank.
 
 1. Create a dedicated bucket for public previews. Keep originals and
    source files elsewhere. Leave the public development URL disabled.
-2. In the bucket settings, connect a custom domain such as
-   `images.example.com` in the same Cloudflare account.
-3. Upload [robots.txt](public/robots.txt) at the bucket root as plain text.
-   Configure crawler policies separately for the image host.
-4. Upload each preview with an object key such as `artwork/oil/sunset.webp`.
-   The gallery uses the optional `thumbnail` filename for the grid and
-   `file` for the enlarged view. Both belong in the same category folder.
-5. Set `VITE_ARTWORK_ORIGIN=https://images.example.com` in `.env.production`
-   using your actual domain. Use `.env.local` for local testing. Never put
+2. Connect `art.xuanzhudev.com` in the bucket settings.
+3. Upload [the image host's crawler rules](r2/robots.txt) to the bucket
+   root as `robots.txt`. The table below lists the folder for each category.
+4. Upload previews such as `traditional/oil/sunset.webp`. Put separate
+   thumbnails in `thumbnails/` with unique filenames distinct from the previews.
+5. Development and production both use `https://art.xuanzhudev.com`.
+   To serve local images during development, set `VITE_ARTWORK_ORIGIN=`
+   in `.env.development.local` and restart the dev server. Never put
    access keys, tokens or private links in client configuration.
 6. Run `npm run build` and `npm run preview` to check the gallery before
    deployment. Changing the image domain does not change the site's URL.
@@ -58,18 +57,24 @@ use `public/artwork/<category>/` and leave the image origin blank.
   file: "sunset.webp",
   thumbnail: "sunset-small.webp",
   title: "Sunset",
+  medium: "Oil on canvas",
+  workType: "Color study",
+  concept: "I wanted the river to hold the last light.\n\nI left the sky almost gray.",
   alt: "Orange light falling across a river at dusk",
 }
 ```
 
-| Category folder | Collection |
-| --- | --- |
-| `oil` | Oil paintings |
-| `sketches` | Sketches |
-| `lithographs` | Lithographs |
-| `digital` | Original digital art |
-| `studies` | Digital studies of openly licensed photographs |
-| `fanart` | Fan art |
+The optional `concept` appears under “Behind the work” when a visitor opens
+the piece. Separate paragraphs with `\n\n`. Omit it to hide the section.
+
+| Category | R2 folder | Collection |
+| --- | --- | --- |
+| `oil` | `traditional/oil/` | Oil paintings |
+| `sketches` | `traditional/sketches/` | Sketches |
+| `lithographs` | `traditional/lithography/` | Lithographs |
+| `digital` | `digital/original/` | Original digital art |
+| `studies` | `digital/studies/` | Digital studies of openly licensed photographs |
+| `fanart` | `digital/fanart/` | Fan art |
 
 Traditional Explorations groups oil paintings, sketches and lithographs.
 Digital Art groups original digital pieces, photo studies and fan art.
