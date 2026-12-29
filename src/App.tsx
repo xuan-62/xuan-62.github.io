@@ -24,12 +24,12 @@ export function App({ page, children }: Props) {
   const { count, total, discover, trophy } = useTricks(art);
 
   return <>
-    {(art || chronological) && <header>
+      {chronological && <header>
       <a className="brand" href="/">Xuanzhu</a>
-      {art ? <a href="/">← Back to portfolio</a> : <nav>
+        <nav>
         <a href="/">Portfolio</a>
         <a href="/timeline/" aria-current="page">Timeline</a>
-      </nav>}
+        </nav>
     </header>}
     <main className={art ? "art" : undefined}>
       {children}
