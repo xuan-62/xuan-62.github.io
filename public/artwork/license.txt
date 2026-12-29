@@ -1,0 +1,27 @@
+Artwork usage terms
+
+Copyright © 2026 Xuan. Rights reserved in my original contributions.
+
+These terms cover my original artwork displayed on this website,
+including oil paintings, sketches, lithographs, original digital art
+and their preview images.
+
+Digital studies credit the reference photograph and its license in
+the caption. Fan art credits the underlying work. I claim no ownership
+of other creators' photographs, characters or source material.
+These terms do not limit permissions granted by an applicable license.
+Where a piece has its own license, follow the terms linked with it.
+
+You may view the artwork for personal, noncommercial purposes and
+share links to the gallery. Public search engines may index pages
+to help people find the work.
+
+Except where applicable law permits otherwise, I reserve all other
+rights. Without my prior written permission, you may not:
+
+- Scrape the artwork or collect it for datasets.
+- Use it for text and data mining, AI or machine learning training,
+  or model fine-tuning, including LoRA training.
+- Reproduce, redistribute, sell or otherwise exploit it commercially.
+
+Any license for the website's source code excludes the artwork.

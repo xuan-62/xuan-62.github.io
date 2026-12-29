@@ -1,344 +1,151 @@
-import { useRef, useEffect, useState } from "react";
+﻿import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./RunAwayDot.css";
 
-type Position = {
-  x: number;
-  y: number;
+type Position = { x: number; y: number };
+type Props = { art: boolean; onComplete: () => void; onDisappear: () => void };
+
+const finish = 16;
+const pause = 6000;
+const lines: Partial<Record<number, string>> = {
+  4: "Oh, hi!",
+  6: "I help Xuanzhu test the site.",
+  8: "Today we're testing the chase button.",
+  10: "That's me.",
+  12: "So far, running works.",
+  14: "Let's test catching.",
 };
 
-type messageSide = {
-  horizontal: "left" | "right";
-  vertical: "top" | "bottom";
-};
+const size = 32;
+const random = (length: number) => 8 + Math.random() * Math.max(0, length - size - 16);
 
-type RunawayDotProps = {
-  onComplete: () => void;
-  onDisappear: () => void;
-};
-
-type DotMode = "playing" | "ending" | "hidden";
-
-const PADDING = 24;
-const GAP = 20;
-const DOT_SIZE = 8;
-const MAX_ATTEMPTS = 30;
-const EDGE_BUFFER = 50;
-
-function getRandomPosition(parent: HTMLElement): Position {
-  const maxX = parent.clientWidth - DOT_SIZE - PADDING - EDGE_BUFFER;
-  const maxY = parent.clientHeight - DOT_SIZE - PADDING - EDGE_BUFFER;
-
-  return {
-    x: PADDING + Math.random() * Math.max(0, maxX - PADDING),
-    y: PADDING + Math.random() * Math.max(0, maxY - PADDING),
-  };
-}
-
-function isSafePosition(
-  position: Position,
-  parent: HTMLElement,
-  forbiddenRects: DOMRect[],
-) {
-  const parentRect = parent.getBoundingClientRect();
-
-  const candidateLeft = parentRect.left + position.x;
-  const candidateTop = parentRect.top + position.y;
-  const candidateRight = candidateLeft + DOT_SIZE;
-  const candidateBottom = candidateTop + DOT_SIZE;
-
-  return forbiddenRects.every((rect) => {
-    return (
-      candidateRight < rect.left - GAP ||
-      candidateLeft > rect.right + GAP ||
-      candidateBottom < rect.top - GAP ||
-      candidateTop > rect.bottom + GAP
-    );
-  });
-}
-
-function findSafePosition(parent: HTMLElement): Position | null {
-  const forbiddenRects = Array.from(
-    document.querySelectorAll(".avoid-dot"),
-  ).map((element) => element.getBoundingClientRect());
-
-  for (let i = 0; i < MAX_ATTEMPTS; i++) {
-    const position = getRandomPosition(parent);
-
-    if (isSafePosition(position, parent, forbiddenRects)) {
-      return position;
-    }
+function findPosition(previous?: Position) {
+  const { clientWidth: width, clientHeight: height } = document.documentElement;
+  const controls = Array.from(document.querySelectorAll("a, summary, button:not(.runaway)"),
+    el => el.getBoundingClientRect());
+  const text = Array.from(document.querySelectorAll("h1,h2,h3,p,li,strong,small,time,.duration"),
+    el => el.getBoundingClientRect());
+  const clear = ({ x, y }: Position, rects: DOMRect[]) => rects.every(rect =>
+    x + size < rect.left || x > rect.right || y + size < rect.top || y > rect.bottom);
+  let fallback: Position | undefined;
+  for (let i = 0; i < 60; i++) {
+    const point = { x: random(width), y: random(height) };
+    if (previous && Math.hypot(point.x - previous.x, point.y - previous.y) < 80) continue;
+    if (!clear(point, controls)) continue;
+    fallback ??= point;
+    if (clear(point, text)) return point;
   }
-
-  return null;
+  return fallback ?? { x: 0, y: height / 2 };
 }
 
-function getPlacement(
-  parent: HTMLElement,
-  messageDiv: DOMRect,
-  newPosition: Position,
-  oldPosition: Position,
-): messageSide {
-  const horizontal = newPosition.x < oldPosition.x ? "right" : "left";
-  const vertical = newPosition.y < oldPosition.y ? "bottom" : "top";
-  const placement: messageSide = { horizontal, vertical };
-
-  const safePlacement = getSafePlacement(
-    parent,
-    messageDiv,
-    newPosition,
-    placement,
-  );
-  return safePlacement;
-}
-
-function getSafePlacement(
-  parent: HTMLElement,
-  messageDiv: DOMRect,
-  position: Position,
-  preferred: messageSide,
-): messageSide {
-  const messageWidth = messageDiv.width; // Approximate width of the message
-  const messageHeight = messageDiv.height; // Approximate height of the message
-  const gap = 10; // Gap between the dot and the message
-
-  const leftSpace = position.x - gap;
-  const rightSpace = parent.clientWidth - (position.x + DOT_SIZE + gap);
-  const topSpace = position.y - gap;
-  const bottomSpace = parent.clientHeight - (position.y + DOT_SIZE + gap);
-  let horizontal = preferred.horizontal;
-  let vertical = preferred.vertical;
-  // preferred left
-  if (
-    horizontal === "left" &&
-    leftSpace < messageWidth &&
-    rightSpace >= messageWidth
-  ) {
-    horizontal = "right";
-  }
-
-  // preferred right
-  else if (
-    horizontal === "right" &&
-    rightSpace < messageWidth &&
-    leftSpace >= messageWidth
-  ) {
-    horizontal = "left";
-  }
-
-  if (
-    vertical === "top" &&
-    topSpace < messageHeight &&
-    bottomSpace >= messageHeight
-  ) {
-    vertical = "bottom";
-  } else if (
-    vertical === "bottom" &&
-    bottomSpace < messageHeight &&
-    topSpace >= messageHeight
-  ) {
-    vertical = "top";
-  }
-
-  return {
-    horizontal,
-    vertical,
-  };
-}
-
-export function RunawayDot({ onComplete, onDisappear }: RunawayDotProps) {
-  const runawayRef = useRef<HTMLDivElement>(null);
-  const messageRef = useRef<HTMLDivElement>(null);
-
+export function RunawayDot({ art, onComplete, onDisappear }: Props) {
+  const [position, setPosition] = useState<Position>();
   const [attempts, setAttempts] = useState(0);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-
+  const [copied, setCopied] = useState(false);
   const [message, setMessage] = useState("");
-  const [visible, setVisible] = useState(false);
+  const [replay, setReplay] = useState(false);
+  const lastChase = useRef(0);
+  const ending = attempts === finish;
 
-  const [completed, setCompleted] = useState(false);
-
-  const [messageSide, setMessageSide] = useState<messageSide>({
-    horizontal: "left",
-    vertical: "top",
-  });
-
-  const [mode, setMode] = useState<DotMode>("playing");
-
-  const getParent = () => {
-    return runawayRef.current?.offsetParent as HTMLElement | null;
-  };
-
-  const getMessageDiv = () => {
-    return messageRef.current?.getBoundingClientRect() ?? null;
-  };
-
-  const moveToSafePosition = () => {
-    const parent = getParent();
-    const messageDiv = getMessageDiv();
-
-    if (!parent || !messageDiv) return;
-    if (!parent) return;
-
-    const nextPosition = findSafePosition(parent);
-
-    if (nextPosition) {
-      const preferredPlacement = getPlacement(
-        parent,
-        messageDiv,
-        nextPosition,
-        position,
-      );
-
-      setMessageSide(preferredPlacement);
-      setPosition(nextPosition);
-    }
-  };
-
-  const escape = () => {
-    setAttempts((n) => n + 1);
-    moveToSafePosition();
-  };
-  useEffect(() => {
-    if (mode !== "ending") return;
-
-    const parent = getParent();
-    const messageDiv = messageRef.current?.getBoundingClientRect();
-
-    if (!parent || !messageDiv) return;
-
-    const safePlacement = getSafePlacement(
-      parent,
-      messageDiv,
-      position,
-      messageSide,
-    );
-
-    setMessageSide(safePlacement);
-
-    // recalculate after ending
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode]);
-  useEffect(() => {
-    moveToSafePosition();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    const reposition = () => setPosition(findPosition());
+    reposition();
+    window.addEventListener("resize", reposition);
+    return () => window.removeEventListener("resize", reposition);
   }, []);
 
   useEffect(() => {
-    let nextMessage = "";
-    if (attempts >= 19) {
-      nextMessage = " ";
-    } else if (attempts > 16) {
-      nextMessage = "Have Fun!";
-    } else if (attempts >= 13) {
-      nextMessage = "Try Hire Me :)";
-    } else if (attempts >= 10) {
-      nextMessage = "Where are you from?";
-    } else if (attempts >= 7) {
-      nextMessage = "still here?";
-    }
-
-    if (!nextMessage) {
-      setVisible(false);
-      return;
-    }
-
-    setMessage(nextMessage);
-    setVisible(true);
-
-    const timer = window.setTimeout(() => {
-      setVisible(false);
-    }, 1800);
-
-    return () => window.clearTimeout(timer);
-  }, [attempts]);
+    if (!attempts || ending) return;
+    const fade = window.setTimeout(() => setMessage(""), 2300);
+    const idle = attempts >= 4
+      ? window.setTimeout(() => setMessage("I'll save your spot."), pause)
+      : undefined;
+    const quiet = window.setTimeout(() => setMessage(""), pause + 2500);
+    return () => {
+      window.clearTimeout(fade);
+      window.clearTimeout(idle);
+      window.clearTimeout(quiet);
+    };
+  }, [attempts, ending]);
 
   useEffect(() => {
-    if (attempts >= 13 && !completed) {
-      setCompleted(true);
-      onComplete();
-    }
-  }, [attempts, completed, onComplete]);
+    if (!position || ending) return;
+    const avoidLinks = () => {
+      const { x, y } = position;
+      for (const link of document.querySelectorAll("a, summary")) {
+        const rect = link.getBoundingClientRect();
+        if (x < rect.right && x + size > rect.left && y < rect.bottom && y + size > rect.top) {
+          setPosition(findPosition(position));
+          break;
+        }
+      }
+    };
+    window.addEventListener("scroll", avoidLinks, { passive: true });
+    window.addEventListener("hashchange", avoidLinks);
+    return () => {
+      window.removeEventListener("scroll", avoidLinks);
+      window.removeEventListener("hashchange", avoidLinks);
+    };
+  }, [position, ending]);
 
-  useEffect(() => {
-    if (attempts === 16) {
-      setMode("ending");
-      setVisible(true);
-    }
-  }, [attempts]);
-  const [copied, setCopied] = useState(false);
-  const share = async () => {
+  function escape(touch = false) {
+    if (ending) return;
+    const next = attempts + 1;
+    const now = performance.now();
+    const elapsed = now - lastChase.current;
+    lastChase.current = now;
+
+    if (next === finish) onComplete();
+    else if (attempts >= 4 && elapsed >= pause) setMessage("Welcome back! Missed you.");
+    else if (replay && next === 1) setMessage("One more test run!");
+    else if (touch && next === 2) setMessage("Tiny high five!");
+    else if (art && next === 3) setMessage("Shh. I'm posing as a dab of paint.");
+    else if (next === 5 && elapsed < 650) setMessage("Whee! Low latency!");
+    else if (lines[next]) setMessage(lines[next]);
+    setAttempts(next);
+    setPosition(findPosition(position));
+  }
+
+  async function share() {
     await navigator.clipboard.writeText(window.location.href);
     setCopied(true);
-    window.setTimeout(() => {
-      setCopied(false);
-    }, 1800);
-  };
+  }
 
-  return (
-    <>
-      <div
-        className="runaway"
-        ref={runawayRef}
-        style={{
-          transform: `translate(${position.x}px, ${position.y}px)`,
-        }}
-        onMouseEnter={escape}
-        onTouchStart={escape}
-      >
-        <button
-          type="button"
-          className="runaway-dot"
-          aria-label="mysterious dot"
-        />
-      </div>
-      {mode === "playing" && (
-        <div
-          className={`
-            message-reveal 
-            ${visible ? "visible" : ""}
-            ${messageSide.horizontal} 
-            ${messageSide.vertical}
-            `}
-          style={{
-            transform: `translate(${position.x}px, ${position.y}px)`,
-          }}
-        >
-          <span ref={messageRef} className="runaway-message">
-            {message}
-          </span>
-        </div>
-      )}
-      {mode === "ending" && (
-        <div
-          className={`message-reveal
-            visible
-            ${messageSide.horizontal} 
-            ${messageSide.vertical}
-            `}
-          style={{
-            transform: `translate(${position.x}px, ${position.y}px)`,
-          }}
-        >
-          <div ref={messageRef} className="runaway-message ending-content">
-            <div className="ending-copy">
-              <span>
-              okay, you win. 
-              </span>
-              <span>
-              Share this page? 
-              </span>
-            </div>
-
-            <div className="ending-actions">
-              <button onClick={share}>
-                {copied ? "Link copied!" : "Copy link"}
-              </button>
-              <button onClick={() => setMode("playing")}>keep playing</button>
-              <button onClick={onDisappear}>end game</button>
-            </div>
+  if (!position) return null;
+  const { x, y } = position;
+  const above = y > window.innerHeight / 2;
+  return <>
+    <button
+      className="runaway"
+      aria-label="Chase the dot"
+      style={{ transform: `translate(${x}px, ${y}px)` }}
+      onPointerEnter={event => { if (event.pointerType === "mouse") escape(); }}
+      onClick={event => escape((event.nativeEvent as PointerEvent).pointerType === "touch")}
+    />
+    {(ending || message) && (
+      <div className={ending ? "dot-note ending-content" : "dot-note"} style={{
+        left: `clamp(8px, ${x + size / 2 - 112}px, 100vw - 232px)`,
+        top: ending ? `clamp(8px, ${y - 120}px, 100dvh - 288px)` : above ? y - 8 : y + size + 8,
+        transform: !ending && above ? "translateY(-100%)" : undefined,
+      }}>
+        {ending ? <>
+          <div className="ending-copy">
+            <strong>You caught me!</strong>
+            <p>All tests passed. Thanks for pairing with me!</p>
+            <a href="https://www.linkedin.com/in/xluo14/">Meet Xuanzhu ↗</a>
           </div>
-        </div>
-      )}
-    </>
-  );
+          <div className="ending-actions">
+            <button onClick={share}>{copied ? "Link copied!" : "Copy link"}</button>
+            <button onClick={() => {
+              setCopied(false);
+              setMessage("");
+              setReplay(true);
+              setAttempts(0);
+              setPosition(findPosition(position));
+            }}>Play again</button>
+            <button onClick={onDisappear}>Goodnight</button>
+          </div>
+        </> : message}
+      </div>
+    )}
+  </>;
 }
