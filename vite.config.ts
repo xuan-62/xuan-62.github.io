@@ -1,8 +1,14 @@
 import react from "@vitejs/plugin-react";
+import { resolve } from "node:path";
 import { defineConfig } from "vite";
 
-// https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react()],
-  base: "/",
-});
+  appType: "mpa",
+  build: isSsrBuild ? { copyPublicDir: false } : {
+    rolldownOptions: {
+      input: ["index.html", "timeline/index.html", "art/index.html"]
+        .map(path => resolve(import.meta.dirname, path)),
+    },
+  },
+}));

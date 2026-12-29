@@ -1,107 +1,54 @@
-.center {
-  position: relative;
-  min-height: 100vh;
-}
-
-.runaway,
-.message-reveal {
-  position: absolute;
-  left: 0;
+﻿.runaway {
+  position: fixed;
+  z-index: 5;
   top: 0;
-}
-
-.runaway {
+  left: 0;
   width: 32px;
   height: 32px;
-  align-items: center;
-  transition: transform 180ms ease;
+  display: grid;
+  place-items: center;
+  touch-action: manipulation;
 }
-
-.runaway-dot {
-  width: 8px;
-  height: 8px;
-  padding: 0;
-  border: 0;
+.runaway::before {
+  content: "";
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  background: currentColor;
-
-  animation: breathe 2.4s ease-in-out infinite;
+  background: var(--accent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 14%, transparent);
 }
-
+@media (prefers-reduced-motion: no-preference) {
+  .runaway { transition: transform 180ms ease }
+  .runaway::before { animation: breathe 2.4s ease-in-out infinite alternate }
+}
 @keyframes breathe {
-  0%,
-  100% {
-    transform: scale(0.9);
-    opacity: 0.75;
-  }
-
-  50% {
-    transform: scale(1.15);
-    opacity: 1;
-  }
+  from { transform: scale(.9) }
+  to { transform: scale(1.15) }
 }
-
-.message-reveal {
-  opacity: 0;
-
-  transition:
-    transform 700ms ease-out,
-    opacity 400ms ease;
-}
-
-.message-reveal.visible {
-  opacity: 0.85;
-}
-
-.runaway-message {
-  position: absolute;
-  white-space: nowrap;
-}
-
-.message-reveal.left .runaway-message {
-  right: 14px;
-  left: auto;
-}
-
-.message-reveal.right .runaway-message {
-  left: 14px;
-  right: auto;
-}
-
-.message-reveal.top .runaway-message {
-  bottom: 14px;
-  top: auto;
-}
-
-.message-reveal.bottom .runaway-message {
-  top: 14px;
-  bottom: auto;
-}
-
-.ending-menu {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px; 
-  min-width: 180px;
-  padding: 12px; 
-  border: 1px solid var(--border);
-  border-radius: 8px;
+.dot-note {
+  position: fixed;
+  z-index: 6;
+  font-size: 14px;
+  line-height: 1.4;
+  padding: 4px;
+  width: min(224px, 100vw - 16px);
+  pointer-events: none;
   background: var(--background);
+  text-align: center;
 }
-
+.dot-note.ending-content { pointer-events: auto; text-align: left }
 .ending-copy {
   display: flex;
   flex-direction: column; 
   align-items: flex-start;
   text-align: left;
-  gap: 2px;
-  padding-bottom: 6px;
+  gap: 8px;
+  padding-bottom: 12px;
 }
 
 .ending-copy p {
   margin: 0;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .ending-actions {
@@ -147,3 +94,5 @@
 
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
 }
+.ending-copy a { color: var(--accent); text-decoration: underline }
+.ending-content { max-height: calc(100dvh - 16px); overflow-y: auto }

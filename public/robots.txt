@@ -1,0 +1,14 @@
+# Keep artwork previews out of these crawlers' collections.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: Meta-ExternalAgent
+User-agent: Amazonbot
+User-agent: Applebot-Extended
+Disallow: /artwork/
+Allow: /artwork/license.txt
+
+User-agent: *
+Allow: /
