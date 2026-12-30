@@ -24,6 +24,12 @@ for (const [route, render] of Object.entries(pages)) {
     `<meta property="og:description" content="${description}" />`,
   ];
   if (route === "/") {
+    metadata.push(
+      `<meta property="og:image" content="${origin}/og-image.png" />`,
+      '<meta property="og:image:width" content="1200" />',
+      '<meta property="og:image:height" content="630" />',
+      '<meta property="og:image:alt" content="Xuanzhu — Full-stack software engineer working with C#/.NET, React and TypeScript" />',
+    );
     const person = {
       "@context": "https://schema.org",
       "@type": "Person",
