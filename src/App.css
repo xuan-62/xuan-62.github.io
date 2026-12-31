@@ -231,44 +231,133 @@ footer { margin-top:40px; border-top:1px solid var(--border) }
   .contacts { gap:14px }
 }
 
-.art .card-body { margin-bottom:0 }
-.art-viewer h3 {
-  font-family:Georgia,serif;
-  font-weight:400;
-  letter-spacing:-.035em;
-  line-height:1.15;
+.art-heading { padding:24px 0; border-bottom:1px solid var(--border) }
+.art-title { display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 24px; margin-top:16px }
+.art-title h1 { margin:0; font-size:clamp(46px,5vw,64px); line-height:1; letter-spacing:-.065em }
+.art-title p { font-size:clamp(15px,1.5vw,18px) }
+.art + footer { margin-top:16px; padding-block:20px }
+.art-viewer h3,.gallery-item h3 {
+  font:400 clamp(23px,2.2vw,28px)/1.3 Georgia,"Times New Roman",serif;
+  letter-spacing:normal;
+  text-wrap:balance;
 }
-.art-collection { padding:20px 0 32px }
-.art-collection + .art-collection { border-top:1px solid var(--border); padding-top:32px }
-.art-collection h2 { position:static; padding:0; margin-bottom:8px; font-size:clamp(26px,4vw,32px) }
-.gallery { columns:3 260px; column-gap:22px; margin-top:28px }
-.gallery-item { margin:0 0 40px; break-inside:avoid }
-.gallery-item figcaption { margin-top:16px; text-align:left; overflow-wrap:anywhere }
-.gallery-item h3 { margin:0; font:600 21px/1.25 Georgia,serif }
-.gallery-meta { margin:4px 0 0; color:var(--muted); font-size:14px }
-.gallery-excerpt {
-  margin:12px 0 0; font:16px/1.5 Georgia,serif;
-  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
+.art-collection { padding:22px 0 12px; border-bottom:1px solid var(--border) }
+.art-rights { margin-top:16px }
+.art-collection h2 {
+  position:static; padding:0; margin:0; align-self:center;
+  font-size:clamp(21px,2vw,24px); line-height:1.25; letter-spacing:-.03em;
 }
-.gallery button { display:block; width:100% }
-.gallery img { display:block; width:100%; height:auto }
-.gallery img { outline:1px solid #10121714; outline-offset:-1px }
-.gallery button:focus-visible { outline:2px solid var(--accent); outline-offset:4px }
+.art-collection > p { grid-column:1/-1; margin-top:4px; max-width:68ch; font-size:15px; line-height:1.55; text-wrap:pretty }
+.gallery-controls { display:flex; align-items:center; gap:6px; color:var(--muted) }
+.gallery-controls span { margin-right:auto; font-size:13px; font-variant-numeric:tabular-nums; word-spacing:3px }
+.gallery-controls button { display:grid; place-items:center; width:44px; height:44px; color:inherit; border-radius:50% }
+.gallery-controls button:first-of-type svg { transform:rotate(180deg) }
+.gallery-controls button:enabled:hover { color:var(--accent); background:var(--social-bg); text-decoration:none }
+.gallery-controls button:disabled { opacity:.3; cursor:default; text-decoration:none }
+.gallery,.art-viewer {
+  --background:#323232;
+  --text-h:#f5f5f5;
+  --muted:#cacaca;
+  --border:#535353;
+  --thumb:#999;
+  --accent:#fff;
+  background:var(--background); color:var(--text-h); border-radius:6px;
+  color-scheme:dark;
+}
+.gallery {
+  --visible:6;
+  --gap:10px;
+  display:flex; gap:var(--gap); overflow-x:auto; padding:8px 0 12px;
+  margin:10px 0 0; scrollbar-width:thin; scrollbar-color:var(--thumb) var(--border);
+}
+@supports selector(::-webkit-scrollbar) {
+  .gallery { scrollbar-width:auto; scrollbar-color:auto }
+  .gallery::-webkit-scrollbar { height:14px }
+  .gallery::-webkit-scrollbar-track {
+    background:var(--border); border-block:6px solid transparent; background-clip:padding-box;
+  }
+  .gallery::-webkit-scrollbar-thumb {
+    background:var(--thumb); border-block:5px solid transparent; background-clip:padding-box; border-radius:20px;
+  }
+  .gallery::-webkit-scrollbar-thumb:hover { background-color:var(--muted) }
+  .gallery::-webkit-scrollbar-thumb:active { background-color:var(--accent) }
+}
+.gallery-item { flex:0 0 calc((100% + var(--gap)) / var(--visible) - var(--gap)); margin:0; min-width:0 }
+.gallery-item figcaption { margin:12px auto 0; text-align:center; max-width:24ch; overflow-wrap:anywhere }
+.gallery-item h3 { margin:0; font-size:17px }
+.gallery-meta { margin:4px 0 0; color:var(--muted); font-size:13px; line-height:1.4 }
+.gallery button {
+  container-type:size;
+  display:block; width:100%; height:clamp(136px,15vw,176px);
+}
+.gallery img {
+  display:block; margin:auto; width:100%; height:100%; object-fit:contain;
+  object-position:center;
+  filter:drop-shadow(0 2px 4px #0003);
+}
+@media (min-width:1200px) {
+  main.art {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    column-gap:clamp(32px,3.5vw,52px);
+  }
+  .art-heading,.art-rights,.art-empty { grid-column:1/-1 }
+  .art-collection {
+    min-width:0;
+    display:grid;
+    grid-row:span 4;
+    grid-template-rows:subgrid;
+    grid-template-columns:minmax(0,1fr);
+  }
+  .gallery { --visible:3; min-width:0 }
+}
+@media (max-width:1050px) { .gallery { --visible:5 } }
+@media (max-width:860px) { .gallery { --visible:4 } }
+@media (max-width:680px) { .gallery { --visible:3 } }
+@media (max-width:510px) {
+  .gallery { --visible:2; --gap:6px }
+  .gallery button { height:140px }
+  .art-heading { padding:18px 0 }
+  .art-title { display:block }
+  .art-title p { margin-top:6px }
+}
+.gallery button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px }
 .art-empty { margin-bottom:22px; font-style:italic }
-.art-viewer { width:min(960px,94vw); max-height:92dvh; padding:clamp(16px,3vw,32px); border:0; color:inherit }
-.art-viewer::backdrop { background:#101217ba }
-.art-viewer button { display:block; margin:0 0 14px auto; padding:4px 8px }
+.art-viewer { width:min(960px,94vw); max-height:92dvh; padding:clamp(16px,3vw,32px); border:0; scrollbar-color:var(--thumb) var(--border) }
+.art-viewer::backdrop { background:#111c }
+.viewer-toolbar { display:flex; align-items:center; margin-bottom:12px; gap:4px; color:var(--muted) }
+.viewer-toolbar span { font-size:13px; font-variant-numeric:tabular-nums }
+.viewer-stage { display:flex; align-items:center; gap:clamp(4px,1vw,12px) }
+.viewer-stage button {
+  position:relative; align-self:stretch; flex:0 0 44px; min-height:44px;
+  display:grid; grid-template-rows:60% 40%; justify-items:center;
+  font-size:24px; color:var(--muted);
+}
+.viewer-stage button::before { content:""; position:absolute; inset:0 -60px 0 -16px }
+.viewer-stage button:last-child::before { inset-inline:-60px -16px }
+.viewer-stage button span { grid-row:2; transform:translateY(-50%); align-self:start; line-height:1 }
+.viewer-stage button:hover { text-decoration:none; color:var(--text-h) }
+.viewer-stage img { min-width:0; object-fit:contain }
+.viewer-toolbar button:hover { background:var(--border); text-decoration:none; color:var(--text-h) }
+@media (max-width:620px) {
+  .viewer-stage { margin-inline:-14px; gap:0 }
+  .viewer-stage button { flex-basis:36px; font-size:20px }
+  .viewer-stage button::before { inset-inline:0 -28px }
+  .viewer-stage button:last-child::before { inset-inline:-28px 0 }
+}
+.viewer-toolbar .viewer-close { margin-left:auto; min-height:44px; padding:0 8px; font-size:15px; border-radius:6px }
+.art-viewer figure { touch-action:pan-y pinch-zoom }
 .art-viewer img { display:block; max-width:100%; max-height:60dvh; margin:auto }
 .art-viewer figcaption { margin-top:20px; text-align:center }
-.art-details { display:flex; flex-wrap:wrap; justify-content:center; gap:12px 28px; margin:16px 0; overflow-wrap:anywhere }
-.art-details dt { font-size:13px; color:var(--muted) }
-.art-details dd { margin:3px 0 0; font-size:16px }
+.art-details { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 14px; margin:8px 0 16px; overflow-wrap:anywhere }
+.art-details dt { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+.art-details dd { margin:0; color:var(--muted); font-size:14px }
 .art-concept {
   max-width:58ch; margin:24px auto; padding-top:20px;
   border-top:1px solid var(--border); text-align:left; overflow-wrap:anywhere;
 }
-.art-concept h4 { margin:0 0 10px; color:var(--muted); font-size:14px; font-weight:600 }
-.art-concept p { margin:0; white-space:pre-line; font:18px/1.65 Georgia,serif }
+.art-concept p { margin:0; white-space:pre-line; font:16px/1.55 Georgia,serif }
+.art-viewer figcaption > p { font-size:14px }
 body:has(.art-viewer[open]) { overflow:hidden }
 .trophy {
   position:fixed;
